@@ -1,10 +1,19 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { GymClass, User } from "./types";
+import type { GymClass, NewGymClass, User } from "./types"; 
+import type { RootState } from "./store"; 
 
 export const api = createApi({
   reducerPath: "api",
   baseQuery: fetchBaseQuery({
     baseUrl: import.meta.env.VITE_API_URL,
+
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as RootState).auth.token; 
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      return headers;
+    },
   }),
   tagTypes: ["Class"],
   endpoints: (builder) => ({
@@ -17,7 +26,6 @@ export const api = createApi({
       query: (id) => `/classes/${id}`,
       providesTags: ["Class"],
     }),
-
     getMe: builder.query<User, string>({
       query: (token) => `/users/${token.replace("token-fake-", "")}`,
       transformResponse: (response: User & { password: string }) => {
@@ -25,9 +33,18 @@ export const api = createApi({
         return user;
       },
     }),
-    // POST /users. json-server guarda lo que le mandes: el rol lo ponemos nosotros
     register: builder.mutation<User, { email: string; password: string }>({
       query: (body) => ({ url: "/users", method: "POST", body: { ...body, role: "member" } }),
+    }),
+
+    createClass: builder.mutation<GymClass, NewGymClass>({
+      query: (newClass) => ({ url: "/classes", method: "POST", body: newClass }),
+      invalidatesTags: ["Class"],
+    }),
+    
+    deleteClass: builder.mutation<GymClass, string>({
+      query: (id) => ({ url: `/classes/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Class"],
     }),
   }),
 });
@@ -38,4 +55,6 @@ export const {
   useGetMeQuery,
   useLazyGetMeQuery,
   useRegisterMutation,
+  useCreateClassMutation, 
+  useDeleteClassMutation, 
 } = api;
