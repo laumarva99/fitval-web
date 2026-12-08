@@ -30,11 +30,9 @@ export function CreateClassForm() {
   async function onSubmit(data: ClassForm) {
     setApiError(null);
     try {
-      const trainer = TRAINERS.find((t) => t.id === data.trainerId);
       await createClass({
         ...data,
         startsAt: new Date(data.startsAt).toISOString(),
-        trainerName: trainer?.name ?? "",
       }).unwrap();
       reset(); 
     } catch (error) {
