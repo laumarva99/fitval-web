@@ -24,3 +24,11 @@ Se ha borrado porque ProtectedRoute solo protege la parte visual de la web. La A
 ## Pregunta 7
 
 La tabla y /classes muestran los nuevos datos sin recargar la página por TK Query  que la actualiza automáticamente después de crear una clase
+
+## Pregunta 8
+
+La API recibe la petición, pero el navegador bloquea la respuesta porque la web y la API tienen distintos puertos y no está permitido el acceso por CORS. Postman sí funciona porque no tiene esa restricción
+
+## Pregunta 9
+
+El token no contiene mi rol. Por eso la web llama a GET /auth/me para saber si soy staff o member. Además, la API comprueba el token y devuelve mis datos actualizados

@@ -19,22 +19,18 @@ export const api = createApi({
   endpoints: (builder) => ({
     getClasses: builder.query<GymClass[], string>({
       query: (activity) =>
-        activity ? `/classes?activity:contains=${encodeURIComponent(activity)}` : "/classes",
+        activity ? `/classes?activity=${encodeURIComponent(activity)}` : "/classes",
       providesTags: ["Class"],
     }),
     getClass: builder.query<GymClass, string>({
       query: (id) => `/classes/${id}`,
       providesTags: ["Class"],
     }),
-    getMe: builder.query<User, string>({
-      query: (token) => `/users/${token.replace("token-fake-", "")}`,
-      transformResponse: (response: User & { password: string }) => {
-        const { password: _password, ...user } = response;
-        return user;
-      },
+     getMe: builder.query<User, string>({
+      query: () => "/auth/me",
     }),
     register: builder.mutation<User, { email: string; password: string }>({
-      query: (body) => ({ url: "/users", method: "POST", body: { ...body, role: "member" } }),
+      query: (body) => ({ url: "/auth/register", method: "POST", body }),
     }),
 
     createClass: builder.mutation<GymClass, NewGymClass>({
@@ -42,7 +38,7 @@ export const api = createApi({
       invalidatesTags: ["Class"],
     }),
     
-    deleteClass: builder.mutation<GymClass, string>({
+    deleteClass: builder.mutation<GymClass, number>({
       query: (id) => ({ url: `/classes/${id}`, method: "DELETE" }),
       invalidatesTags: ["Class"],
     }),
